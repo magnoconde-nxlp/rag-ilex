@@ -1,0 +1,1796 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RAG & Gobernanza de Datos — Curso de IA para Ilex Acción Jurídica</title>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- QRCode.js para generación de códigos QR en vivo -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <!-- Configuración de Tokens Visuales (Raycast Midnight Command Center) -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            void: '#040506',
+            ink: '#07080a',
+            obsidian: '#111214',
+            graphite: '#1b1c1e',
+            smoke: '#6a6b6c',
+            ash: '#9c9c9d',
+            mist: '#e6e6e6',
+            iron: '#454647',
+            slateBorder: '#2f3031',
+            coral: '#ff6363',
+            ember: '#452324',
+            electric: '#63a1ff',
+            cobalt: '#143ca3',
+            deepspace: '#02193b',
+            infoblue: '#56c2ff',
+            successgreen: '#59d499',
+            amberwarn: '#f5b942'
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #040506;
+      color: #ffffff;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Tarjeta con sombreado táctil estilo tecla física */
+    .key-card {
+      background-color: #07080a;
+      border-radius: 16px;
+      box-shadow:
+        rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset,
+        rgba(255, 255, 255, 0.22) 0px 0px 0px 1px,
+        rgba(0, 0, 0, 0.25) 0px -1px 0px 0px inset;
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease;
+    }
+
+    .key-card:hover {
+      box-shadow:
+        rgba(255, 255, 255, 0.09) 0px 1px 0px 0px inset,
+        rgba(255, 255, 255, 0.34) 0px 0px 0px 1px,
+        rgba(0, 0, 0, 0.3) 0px -1px 0px 0px inset;
+    }
+
+    .key-card-warm {
+      background: linear-gradient(180deg, rgba(69, 35, 36, 0.42) 0%, rgba(7, 8, 10, 0.96) 100%);
+      border-radius: 16px;
+      box-shadow:
+        rgba(255, 99, 99, 0.14) 0px 1px 0px 0px inset,
+        rgba(255, 99, 99, 0.28) 0px 0px 0px 1px,
+        rgba(0, 0, 0, 0.35) 0px -1px 0px 0px inset;
+    }
+
+    .recessed-well {
+      background-color: #111214;
+      border-radius: 12px;
+      box-shadow:
+        rgba(0, 0, 0, 0.55) 0px 2px 4px 0px inset,
+        rgba(255, 255, 255, 0.08) 0px 0px 0px 1px;
+    }
+
+    /* Botón Neutral Principal (Mist #e6e6e6 + Iron #454647) */
+    .btn-mist {
+      background-color: #e6e6e6;
+      color: #454647;
+      border-radius: 8px;
+      font-weight: 500;
+      font-size: 13px;
+      padding: 8px 14px;
+      box-shadow:
+        rgba(0, 0, 0, 0.03) 0px 7px 3px 0px,
+        rgba(0, 0, 0, 0.25) 0px 4px 4px 0px;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .btn-mist:hover {
+      background-color: #ffffff;
+      color: #040506;
+      transform: translateY(-1px);
+    }
+
+    /* Botón Ghost Oscuro */
+    .btn-ghost-dark {
+      background-color: rgba(255, 255, 255, 0.04);
+      color: #e6e6e6;
+      border: 1px solid #2f3031;
+      border-radius: 8px;
+      font-weight: 500;
+      font-size: 13px;
+      padding: 8px 14px;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .btn-ghost-dark:hover {
+      background-color: rgba(255, 255, 255, 0.09);
+      border-color: #525457;
+      color: #ffffff;
+    }
+
+    /* Navegación superior Glass Pill */
+    .glass-nav {
+      background: rgba(10, 11, 13, 0.78);
+      backdrop-filter: blur(48px);
+      -webkit-backdrop-filter: blur(48px);
+      border: 1px solid #363739;
+      border-radius: 12px;
+      box-shadow: rgba(255, 255, 255, 0.06) 0px 1px 0px 0px inset, 0px 12px 32px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Composición Atmosférica Hero */
+    .hero-atmosphere {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .hero-blue-wash {
+      position: absolute;
+      top: -15%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 110vw;
+      height: 85vh;
+      background: radial-gradient(ellipse at 50% 26%, rgba(4, 63, 150, 0.62) 0%, rgba(20, 60, 163, 0.24) 42%, rgba(6, 18, 37, 0.05) 75%, transparent 100%);
+      filter: blur(28px);
+    }
+
+    .hero-coral-beam {
+      position: absolute;
+      top: 15%;
+      left: 22%;
+      width: 52vw;
+      height: 130px;
+      background: linear-gradient(90deg, rgba(255, 99, 99, 0) 0%, rgba(255, 99, 99, 0.42) 50%, rgba(255, 99, 99, 0) 100%);
+      transform: rotate(-22deg);
+      filter: blur(48px);
+    }
+
+    /* Transiciones de diapositiva */
+    .slide {
+      display: none;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.32s cubic-bezier(0.16, 1, 0.3, 1), transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .slide.active {
+      display: flex;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Nodos del simulador RAG */
+    .rag-step {
+      transition: all 0.3s ease;
+    }
+    .rag-step.step-active {
+      border-color: #ff6363 !important;
+      background-color: rgba(69, 35, 36, 0.48) !important;
+      box-shadow: 0 0 0 1px rgba(255, 99, 99, 0.4);
+    }
+
+    /* Teclas kbd */
+    kbd {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      background: #1b1c1e;
+      color: #e6e6e6;
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid #363739;
+    }
+
+    /* Scrollbar sutil */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #040506; }
+    ::-webkit-scrollbar-thumb { background: #2f3031; border-radius: 9999px; }
+
+    .qr-box canvas, .qr-box img {
+      border-radius: 8px;
+      display: block;
+      margin: 0 auto;
+    }
+  </style>
+</head>
+<body class="bg-void text-white selection:bg-coral/30 selection:text-white flex flex-col justify-between min-h-screen">
+
+  <!-- =====================================================================
+       BARRA SUPERIOR FLOTANTE CON LOGOS PERMANENTES
+       (Next Leap + Universidad Externado de Colombia)
+  ====================================================================== -->
+  <header class="fixed top-3 left-0 right-0 z-50 px-3 sm:px-6 pointer-events-none">
+    <nav class="glass-nav max-w-[1240px] mx-auto px-3 sm:px-4 py-2 flex items-center justify-between gap-2 pointer-events-auto">
+
+      <!-- Izquierda: Logo Next Leap (NXLP) -->
+      <div class="flex items-center gap-2.5 shrink-0">
+        <button onclick="goToSlide(0)" class="flex items-center gap-2.5 group focus:outline-none px-1.5 py-0.5 rounded-lg hover:bg-white/5 transition-colors" title="Next Leap · Volver al inicio">
+          <!-- Isotipo Next Leap (canguro en línea continua blanca) -->
+          <svg width="34" height="34" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0" aria-label="Logo Next Leap">
+            <path d="M6 34C11 40 17 38 22 31C26 25 31 23 36 25C39 26 41 24 42 21C43 18 41 14 39 11C41 11 44 13 46 16C48 18 52 19 54 21C55 23 53 25 50 25C47 25 45 27 44 30C42 35 38 38 35 39C37 40 38 42 36 44" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M9 36C14 40 20 38 24 36C27 35 28 38 26 42C24 46 22 48 25 51C27 53 29 56 30 59C30 55 29 51 27 48C26 46 29 43 32 39C34 36 33 31 30 30C27 29 26 32 28 35C30 37 33 38 35 37" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="text-[16px] font-bold tracking-tight text-white group-hover:text-mist whitespace-nowrap">Next Leap</span>
+        </button>
+      </div>
+
+      <!-- Centro: Navegación rápida de 9 módulos -->
+      <div class="hidden xl:flex items-center gap-1 bg-obsidian/90 px-2 py-1 rounded-lg border border-[#262729]">
+        <button onclick="goToSlide(0)" data-nav="0" class="nav-dot px-2 py-1 rounded-md text-[11px] font-medium text-ash hover:text-white transition-colors">01. Inicio</button>
+        <button onclick="goToSlide(1)" data-nav="1" class="nav-dot px-2 py-1 rounded-md text-[11px] font-medium text-ash hover:text-white transition-colors">02. LLM vs RAG</button>
+        <button onclick="goToSlide(2)" data-nav="2" class="nav-dot px-2 py-1 rounded-md text-[11px] font-medium text-ash hover:text-white transition-colors">03. Arquitectura</button>
+        <button onclick="goToSlide(3)" data-nav="3" class="nav-dot px-2 py-1 rounded-md text-[11px] font-medium text-ash hover:text-white transition-colors">04. Corpus</button>
+        <button onclick="goToSlide(4)" data-nav="4" class="nav-dot px-2 py-1 rounded-md text-[11px] font-medium text-ash hover:text-white transition-colors">05. Descubrir</button>
+        <button onclick="goToSlide(5)" data-nav="5" class="nav-dot px-2 py-1 rounded-md text-[11px] font-medium text-ash hover:text-white transition-colors">06. Prompt RAG</button>
+        <button onclick="goToSlide(6)" data-nav="6" class="nav-dot px-2 py-1 rounded-md text-[11px] font-medium text-ash hover:text-white transition-colors">07. Semáforo</button>
+        <button onclick="goToSlide(7)" data-nav="7" class="nav-dot px-2 py-1 rounded-md text-[11px] font-medium text-ash hover:text-white transition-colors">08. Hábitos</button>
+        <button onclick="goToSlide(8)" data-nav="8" class="nav-dot px-2 py-1 rounded-md text-[11px] font-medium text-ash hover:text-white transition-colors">09. Cierre</button>
+      </div>
+
+      <!-- Derecha: Logo Universidad Externado de Colombia -->
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="bg-white/95 px-2.5 py-1 rounded-lg border border-white/20 shadow-sm flex items-center justify-center" title="Universidad Externado de Colombia">
+          <svg width="136" height="36" viewBox="0 0 340 90" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Universidad Externado de Colombia">
+            <text x="115" y="21" fill="#004b23" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="18" letter-spacing="-0.3">Universidad</text>
+            <text x="8" y="61" fill="#004b23" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="60" letter-spacing="-1.5">Externado</text>
+            <text x="190" y="83" fill="#004b23" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="21" letter-spacing="-0.3">de Colombia</text>
+          </svg>
+        </div>
+      </div>
+
+    </nav>
+  </header>
+
+  <!-- =====================================================================
+       CONTENEDOR PRINCIPAL DE DIAPOSITIVAS
+  ====================================================================== -->
+  <main id="presentation-stage" class="relative flex-1 flex flex-col justify-center pt-20 pb-24 px-4 sm:px-8 max-w-[1240px] w-full mx-auto">
+
+    <!-- *******************************************************************
+         SLIDE 0: PORTADA HERO — RAG PARA ILEX ACCIÓN JURÍDICA
+    ******************************************************************** -->
+    <section class="slide active flex-col items-center justify-center text-center min-h-[74vh] relative" data-slide="0">
+      <div class="hero-atmosphere rounded-3xl">
+        <div class="hero-blue-wash"></div>
+        <div class="hero-coral-beam"></div>
+      </div>
+
+      <div class="relative z-10 max-w-4xl mx-auto flex flex-col items-center">
+        <!-- Insignia institucional del curso -->
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-graphite/90 border border-[#363739] mb-6">
+          <span class="w-2 h-2 rounded-full bg-coral animate-pulse"></span>
+          <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-mist">Curso de IA · Ilex Acción Jurídica</span>
+        </div>
+
+        <h1 class="text-[40px] sm:text-[58px] font-normal tracking-[0.004em] leading-[1.1] text-white mb-4">
+          Retrieval-Augmented Generation
+        </h1>
+
+        <p class="text-[17px] sm:text-[20px] font-normal text-ash max-w-2xl leading-relaxed mb-8">
+          Fundamentos, arquitectura, flujo de investigación jurídica y gobernanza de datos para el litigio estratégico y la defensa de derechos.
+        </p>
+
+        <!-- Regla Principal (inspirada en el template de gobernanza) -->
+        <div class="key-card max-w-3xl p-6 sm:p-7 text-left mb-8">
+          <div class="flex items-start gap-4">
+            <div class="w-10 h-10 rounded-full bg-ember/70 border border-coral/30 flex items-center justify-center shrink-0 mt-0.5">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff6363" stroke-width="2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+            </div>
+            <div>
+              <span class="font-mono text-[11px] uppercase tracking-wider text-coral block mb-1.5">Propósito y Regla Principal</span>
+              <p class="text-[16px] sm:text-[18px] text-white leading-relaxed">
+                Describe el problema jurídico y ancla la IA en <strong class="font-semibold">fuentes verificables (RAG)</strong> sin exponer datos reales: la IA necesita el contexto del caso, casi nunca la identidad de las personas o comunidades.
+              </p>
+              <div class="mt-3 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[12px] text-ash font-mono">
+                <span>Organización aliada: ilexaccionjuridica.org</span>
+                <button onclick="openPreviewModal('https://ilexaccionjuridica.org/', 'Ilex Acción Jurídica')" class="text-mist hover:text-white underline underline-offset-4">
+                  Abrir sitio de Ilex ↗
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Botones Hero -->
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button onclick="nextSlide()" class="btn-mist">
+            <span>Comenzar Módulo RAG</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </button>
+          <button onclick="toggleDiscussionModal()" class="btn-ghost-dark">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ff6363" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span>Modo Debate en Vivo</span>
+          </button>
+        </div>
+
+        <div class="mt-8 font-mono text-[12px] text-smoke flex flex-wrap items-center justify-center gap-2">
+          <span>Universidad Externado de Colombia</span>
+          <span>|</span>
+          <span>Next Leap (NXLP)</span>
+          <span>|</span>
+          <span>Navega con <kbd>←</kbd> <kbd>→</kbd></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- *******************************************************************
+         SLIDE 1: MODELO TRADICIONAL VS. POR QUÉ RAG
+    ******************************************************************** -->
+    <section class="slide flex-col justify-center min-h-[72vh]" data-slide="1">
+      <div class="mb-6">
+        <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-ash block mb-2">01 · Fundamentos del Modelo</span>
+        <h2 class="text-[30px] sm:text-[42px] font-normal tracking-[0.004em] text-white leading-tight">
+          ¿Cómo funciona un LLM tradicional y por qué necesitamos RAG?
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
+        <!-- Izquierda (6 cols): Entrenamiento de un LLM Tradicional (Datos del PDF) -->
+        <div class="lg:col-span-6 key-card p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="px-2.5 py-0.5 rounded bg-graphite font-mono text-[10px] text-mist uppercase tracking-wider">Modelo Tradicional</span>
+              <span class="font-mono text-[11px] text-coral">Corte temporal (ej. GPT-4: 2023)</span>
+            </div>
+
+            <!-- Flujo lineal simple -->
+            <div class="recessed-well p-3 mb-5 flex items-center justify-between text-center font-mono text-[12px]">
+              <span class="px-2.5 py-1.5 rounded bg-graphite text-mist">Text Input</span>
+              <span class="text-smoke">→</span>
+              <span class="px-3 py-1.5 rounded bg-ember/60 border border-coral/30 text-white font-semibold">LLM (Pesos fijos)</span>
+              <span class="text-smoke">→</span>
+              <span class="px-2.5 py-1.5 rounded bg-graphite text-mist">Text Output</span>
+            </div>
+
+            <h3 class="text-[16px] font-medium text-white mb-3">¿Con qué información fue entrenado un LLM base?</h3>
+            <p class="text-[13px] text-ash mb-4">
+              Su conocimiento proviene de entrenamiento masivo previo, no de tu expediente ni de la sentencia emitida ayer:
+            </p>
+
+            <!-- Barras interactivas de distribución (basadas en el PDF) -->
+            <div class="space-y-2.5 text-[12px]">
+              <div>
+                <div class="flex justify-between mb-1"><span class="text-mist">Texto web público (Wikipedia, blogs, noticias)</span><span class="font-mono text-infoblue">25%</span></div>
+                <div class="h-1.5 bg-obsidian rounded-full overflow-hidden"><div class="h-full bg-infoblue rounded-full" style="width:25%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between mb-1"><span class="text-mist">Libros (dominio público o licenciados)</span><span class="font-mono text-electric">20%</span></div>
+                <div class="h-1.5 bg-obsidian rounded-full overflow-hidden"><div class="h-full bg-electric rounded-full" style="width:20%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between mb-1"><span class="text-mist">Código fuente (GitHub, documentación técnica)</span><span class="font-mono text-successgreen">15%</span></div>
+                <div class="h-1.5 bg-obsidian rounded-full overflow-hidden"><div class="h-full bg-successgreen rounded-full" style="width:15%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between mb-1"><span class="text-mist">Foros y conversaciones (Reddit, StackOverflow)</span><span class="font-mono text-ash">15%</span></div>
+                <div class="h-1.5 bg-obsidian rounded-full overflow-hidden"><div class="h-full bg-ash rounded-full" style="width:15%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between mb-1"><span class="text-mist">Datos académicos abiertos (arXiv, PubMed)</span><span class="font-mono text-amberwarn">10%</span></div>
+                <div class="h-1.5 bg-obsidian rounded-full overflow-hidden"><div class="h-full bg-amberwarn rounded-full" style="width:10%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between mb-1"><span class="text-mist">Entrenamiento supervisado y RLHF</span><span class="font-mono text-coral">10%</span></div>
+                <div class="h-1.5 bg-obsidian rounded-full overflow-hidden"><div class="h-full bg-coral rounded-full" style="width:10%"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-white/10 font-mono text-[11px] text-smoke">
+            Fuente de referencia: GPT-4o System Card (OpenAI) · Memoria estática
+          </div>
+        </div>
+
+        <!-- Derecha (6 cols): Tabla Comparativa Por Qué RAG -->
+        <div class="lg:col-span-6 key-card p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="px-2.5 py-0.5 rounded bg-coral/20 border border-coral/30 font-mono text-[10px] text-coral uppercase tracking-wider">¿Por qué RAG?</span>
+              <span class="font-mono text-[11px] text-successgreen">Evidencia & Trazabilidad</span>
+            </div>
+
+            <h3 class="text-[20px] font-medium text-white mb-2">LLM Tradicional vs. Arquitectura RAG</h3>
+            <p class="text-[14px] text-ash mb-5">
+              En litigio estratégico y derechos humanos, inventar un radicado o citar una norma derogada compromete el caso. RAG cierra esa brecha.
+            </p>
+
+            <!-- Tabla comparativa del PDF -->
+            <div class="overflow-hidden rounded-xl border border-[#2f3031]">
+              <table class="w-full text-left border-collapse text-[13px]">
+                <thead>
+                  <tr class="bg-obsidian border-b border-[#2f3031]">
+                    <th class="py-3 px-4 font-mono text-[11px] uppercase text-ash">LLM Tradicional</th>
+                    <th class="py-3 px-4 font-mono text-[11px] uppercase text-successgreen">Arquitectura RAG</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#222326]">
+                  <tr class="hover:bg-obsidian/60">
+                    <td class="py-3.5 px-4 text-ash">Entrenamiento masivo cerrado</td>
+                    <td class="py-3.5 px-4 text-white font-medium">Consulta externa dinámica</td>
+                  </tr>
+                  <tr class="hover:bg-obsidian/60">
+                    <td class="py-3.5 px-4 text-ash">Memoria estática y desactualizada</td>
+                    <td class="py-3.5 px-4 text-white font-medium">Conocimiento actualizado al día</td>
+                  </tr>
+                  <tr class="hover:bg-obsidian/60">
+                    <td class="py-3.5 px-4 text-ash">Sin trazabilidad de origen</td>
+                    <td class="py-3.5 px-4 text-white font-medium">Trazabilidad documental exacta</td>
+                  </tr>
+                  <tr class="hover:bg-obsidian/60">
+                    <td class="py-3.5 px-4 text-coral">Alucinaciones frecuentes</td>
+                    <td class="py-3.5 px-4 text-successgreen font-medium">Respuestas soportadas en fuentes</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="mt-5 p-4 rounded-xl bg-obsidian border border-[#2f3031]">
+            <span class="font-mono text-[11px] text-mist uppercase block mb-1">Definición clave</span>
+            <p class="text-[13px] text-ash leading-relaxed">
+              <strong class="text-white">RAG</strong> integra un modelo de <strong class="text-white">recuperación de información (IR)</strong> con un <strong class="text-white">LLM generativo</strong> para responder con base en conocimiento específico que no está en los pesos del modelo.
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- *******************************************************************
+         SLIDE 2: ARQUITECTURA RAG — RETRIEVER, GENERATOR Y SIMULADOR EN VIVO
+    ******************************************************************** -->
+    <section class="slide flex-col justify-center min-h-[72vh]" data-slide="2">
+      <div class="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-ash block mb-2">02 · Arquitectura Técnica</span>
+          <h2 class="text-[30px] sm:text-[42px] font-normal tracking-[0.004em] text-white leading-tight">
+            ¿Cómo funciona RAG por dentro?
+          </h2>
+        </div>
+        <span class="px-3 py-1 rounded-md bg-graphite font-mono text-[11px] text-mist self-start sm:self-auto">Simulador Interactivo</span>
+      </div>
+
+      <!-- Dos componentes principales (Retriever y Reader/Generator) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
+        <div class="key-card p-5">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-[18px] font-medium text-white">1. Retriever (Recuperador Semántico)</h3>
+            <span class="px-2 py-0.5 rounded bg-graphite font-mono text-[10px] text-infoblue">Indexación</span>
+          </div>
+          <p class="text-[14px] text-ash leading-relaxed mb-3">
+            Convierte documentos en <strong class="text-white">embeddings</strong> dentro de un índice vectorial: una <strong class="text-white">“biblioteca semántica”</strong> que encuentra pasajes relevantes por significado, aunque no compartan palabras exactas.
+          </p>
+          <div class="flex flex-wrap gap-1.5 font-mono text-[11px]">
+            <span class="px-2 py-0.5 rounded bg-obsidian border border-[#2f3031] text-mist">BM25 / Dense Retrieval</span>
+            <span class="px-2 py-0.5 rounded bg-obsidian border border-[#2f3031] text-ash">FAISS (local)</span>
+            <span class="px-2 py-0.5 rounded bg-obsidian border border-[#2f3031] text-ash">Chroma (simple)</span>
+            <span class="px-2 py-0.5 rounded bg-obsidian border border-[#2f3031] text-ash">Pinecone · Weaviate · Milvus</span>
+          </div>
+        </div>
+
+        <div class="key-card p-5">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-[18px] font-medium text-white">2. Reader / Generator (LLM)</h3>
+            <span class="px-2 py-0.5 rounded bg-graphite font-mono text-[10px] text-successgreen">Generación</span>
+          </div>
+          <p class="text-[14px] text-ash leading-relaxed mb-3">
+            Recibe los fragmentos recuperados concatenados junto con el <strong class="text-white">prompt</strong> del investigador y redacta una respuesta fundamentada exclusivamente en ese contexto externo.
+          </p>
+          <div class="flex flex-wrap gap-2 font-mono text-[11px]">
+            <span class="px-2.5 py-0.5 rounded bg-obsidian border border-successgreen/30 text-successgreen">✓ Menos alucinaciones</span>
+            <span class="px-2.5 py-0.5 rounded bg-obsidian border border-successgreen/30 text-successgreen">✓ Cita trazable a fuente</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Simulador Interactivo del Flujo RAG -->
+      <div class="key-card p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-white/10">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-mono text-[11px] uppercase text-ash mr-1">Caso de prueba Ilex:</span>
+            <button onclick="selectRagCase(0)" id="rag-case-0" class="px-3 py-1.5 rounded-lg bg-graphite border border-coral/50 text-white text-[12px] font-medium">
+              Caso A: Discriminación racial estructural
+            </button>
+            <button onclick="selectRagCase(1)" id="rag-case-1" class="px-3 py-1.5 rounded-lg bg-obsidian border border-[#2f3031] text-ash hover:text-white text-[12px] font-medium">
+              Caso B: Perfilamiento policial
+            </button>
+            <button onclick="selectRagCase(2)" id="rag-case-2" class="px-3 py-1.5 rounded-lg bg-obsidian border border-[#2f3031] text-ash hover:text-white text-[12px] font-medium">
+              Caso C: Derechos Culturales y Economía Comunitaria: Viche/Biche
+            </button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="runNoRagSimulation()" class="btn-ghost-dark !border-coral/40 hover:!bg-ember/50 text-coral">
+              <span>⚠ Simular LLM sin RAG</span>
+            </button>
+            <button onclick="runRagPipeline()" class="btn-mist">
+              <span>▶ Ejecutar Flujo RAG</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 5 pasos visuales del pipeline -->
+        <div class="grid grid-cols-1 sm:grid-cols-5 gap-3 mb-5">
+          <div id="rag-node-1" class="rag-step recessed-well p-3 border border-transparent">
+            <span class="font-mono text-[10px] text-ash block mb-1">01 · PREGUNTA</span>
+            <p id="rag-q-text" class="text-[12px] text-white leading-snug">¿Qué criterios probatorios exige la Corte en casos de discriminación racial?</p>
+          </div>
+          <div id="rag-node-2" class="rag-step recessed-well p-3 border border-transparent">
+            <span class="font-mono text-[10px] text-ash block mb-1">02 · EMBEDDING</span>
+            <p class="text-[11px] font-mono text-infoblue break-all">[0.81, -0.24, 0.67, 0.12...]</p>
+            <span class="text-[11px] text-smoke">Vector semántico</span>
+          </div>
+          <div id="rag-node-3" class="rag-step recessed-well p-3 border border-transparent">
+            <span class="font-mono text-[10px] text-ash block mb-1">03 · VECTOR DB</span>
+            <p id="rag-db-text" class="text-[12px] text-mist leading-snug">Búsqueda por similitud en corpus jurídico indexado de Ilex.</p>
+          </div>
+          <div id="rag-node-4" class="rag-step recessed-well p-3 border border-transparent">
+            <span class="font-mono text-[10px] text-ash block mb-1">04 · CHUNKS + PROMPT</span>
+            <p id="rag-chunk-text" class="text-[11px] font-mono text-amberwarn">Fuentes recuperadas: Sentencia T-691/12 · Manual de Acciones Constitucionales (Ilex)</p>
+          </div>
+          <div id="rag-node-5" class="rag-step recessed-well p-3 border border-transparent">
+            <span class="font-mono text-[10px] text-ash block mb-1">05 · OUTPUT LLM</span>
+            <p class="text-[12px] text-successgreen leading-snug">Respuesta redactada con cita exacta y verificación.</p>
+          </div>
+        </div>
+
+        <!-- Salida del simulador -->
+        <div id="rag-sim-output" class="recessed-well p-4 text-[13px] text-ash font-mono leading-relaxed">
+          Pulsa <strong class="text-coral">"⚠ Simular LLM sin RAG"</strong> para ver el riesgo de un modelo sin fuentes, o <strong class="text-white">"▶ Ejecutar Flujo RAG"</strong> para comprobar la trazabilidad documental.
+        </div>
+      </div>
+    </section>
+
+    <!-- *******************************************************************
+         SLIDE 3: PREPARACIÓN DE DATOS Y UNIFICACIÓN DE FORMATOS
+    ******************************************************************** -->
+    <section class="slide flex-col justify-center min-h-[72vh]" data-slide="3">
+      <div class="mb-6">
+        <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-ash block mb-2">03 · Primeros Pasos para Hacer RAG</span>
+        <h2 class="text-[30px] sm:text-[42px] font-normal tracking-[0.004em] text-white leading-tight">
+          Preparación del Corpus y Formatos de Datos
+        </h2>
+      </div>
+
+      <!-- 3 Fases de preparación del PDF -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
+        <!-- Paso 1 -->
+        <div class="key-card p-5 flex flex-col justify-between">
+          <div>
+            <span class="px-2 py-0.5 rounded bg-graphite font-mono text-[10px] text-mist uppercase mb-3 inline-block">1. Sentido del Corpus</span>
+            <h3 class="text-[18px] font-medium text-white mb-2">Selección de Documentos</h3>
+            <ul class="text-[13px] text-ash space-y-1.5 list-disc pl-4">
+              <li><strong class="text-white">Relevancia temática:</strong> jurisprudencias, normas, informes de derechos humanos.</li>
+              <li><strong class="text-white">Confiabilidad:</strong> fuentes oficiales y verificadas (Corte Constitucional, CIDH, manuales validados).</li>
+              <li><strong class="text-white">Granularidad útil:</strong> detalle jurídico práctico sobre notas de prensa.</li>
+              <li><strong class="text-white">Formato accesible:</strong> texto digitalizable (OCR si es escaneado).</li>
+            </ul>
+          </div>
+          <div class="mt-4 p-3 rounded-lg bg-ember/50 border border-coral/35 text-[12px] text-mist">
+            <strong class="text-coral">Alerta:</strong> Si el corpus no tiene sentido para el caso de uso, el RAG dará respuestas imprecisas aunque la técnica sea correcta.
+          </div>
+        </div>
+
+        <!-- Paso 2 -->
+        <div class="key-card p-5 flex flex-col justify-between">
+          <div>
+            <span class="px-2 py-0.5 rounded bg-graphite font-mono text-[10px] text-mist uppercase mb-3 inline-block">2. Limpieza</span>
+            <h3 class="text-[18px] font-medium text-white mb-2">Procesamiento Inicial</h3>
+            <ul class="text-[13px] text-ash space-y-2 list-disc pl-4">
+              <li><strong class="text-white">Normalización:</strong> unificar idioma, codificación y estructura de texto.</li>
+              <li><strong class="text-white">Eliminación de ruido:</strong> quitar firmas escaneadas, encabezados repetidos, numeración de páginas y notas irrelevantes.</li>
+              <li><strong class="text-white">Unificación léxica:</strong> armonizar términos equivalentes (ej. <em>“queja”, “reclamo”, “petición”, “solicitud”</em>).</li>
+            </ul>
+          </div>
+          <div class="mt-4 recessed-well p-3 font-mono text-[11px] text-ash">
+            Menos ruido documental = mayor precisión en el recuperador vectorial.
+          </div>
+        </div>
+
+        <!-- Paso 3 -->
+        <div class="key-card p-5 flex flex-col justify-between">
+          <div>
+            <span class="px-2 py-0.5 rounded bg-graphite font-mono text-[10px] text-mist uppercase mb-3 inline-block">3. Chunking</span>
+            <h3 class="text-[18px] font-medium text-white mb-2">Fragmentación & Metadatos</h3>
+            <p class="text-[13px] text-ash leading-relaxed mb-3">
+              Dividir documentos jurídicos extensos en fragmentos manejables de <strong class="text-white">300 a 500 palabras</strong> conservando siempre sus metadatos asociados.
+            </p>
+            <div class="recessed-well p-3 font-mono text-[11px] text-infoblue space-y-1">
+              <div>{ "fuente": "Sentencia T-691/12",</div>
+              <div>&nbsp;&nbsp;"tipo": "Jurisprudencia",</div>
+              <div>&nbsp;&nbsp;"fecha": "2012-08-29",</div>
+              <div>&nbsp;&nbsp;"tema": "Discriminación racial" }</div>
+            </div>
+          </div>
+          <div class="mt-4 text-[12px] text-smoke font-mono">
+            Los metadatos permiten filtrar y citar con rigor.
+          </div>
+        </div>
+      </div>
+
+      <!-- Selector Interactivo de Unificación de Formatos (del PDF) -->
+      <div class="key-card p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <span class="font-mono text-[11px] uppercase tracking-wider text-mist">Guía Interactiva de Formatos para RAG (haz clic para inspeccionar)</span>
+          <span class="font-mono text-[11px] text-smoke">Preferencia tablas: .csv &gt; .xlsx &gt; .json</span>
+        </div>
+
+        <div class="flex flex-wrap gap-2 mb-4">
+          <button onclick="selectFormat('csv')" data-fmt="csv" class="fmt-btn px-3 py-1.5 rounded-lg bg-mist text-iron font-mono text-[12px] font-semibold">Bases Estructuradas (.csv)</button>
+          <button onclick="selectFormat('pdf')" data-fmt="pdf" class="fmt-btn px-3 py-1.5 rounded-lg bg-obsidian border border-[#2f3031] text-ash hover:text-white font-mono text-[12px]">Documentos Legales (.pdf → .txt)</button>
+          <button onclick="selectFormat('txt')" data-fmt="txt" class="fmt-btn px-3 py-1.5 rounded-lg bg-obsidian border border-[#2f3031] text-ash hover:text-white font-mono text-[12px]">Texto Plano (.txt / .md)</button>
+          <button onclick="selectFormat('json')" data-fmt="json" class="fmt-btn px-3 py-1.5 rounded-lg bg-obsidian border border-[#2f3031] text-ash hover:text-white font-mono text-[12px]">Jerárquicos / API (.json)</button>
+          <button onclick="selectFormat('parquet')" data-fmt="parquet" class="fmt-btn px-3 py-1.5 rounded-lg bg-obsidian border border-[#2f3031] text-ash hover:text-white font-mono text-[12px]">Tablas Grandes (.parquet)</button>
+        </div>
+
+        <div id="format-detail" class="recessed-well p-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-[13px]">
+          <div>
+            <span class="font-mono text-[10px] uppercase text-smoke block mb-1">Formato Ideal</span>
+            <span class="text-white font-semibold font-mono">.csv</span>
+          </div>
+          <div>
+            <span class="font-mono text-[10px] uppercase text-smoke block mb-1">Alternativas</span>
+            <span class="text-mist font-mono">.xlsx, .json</span>
+          </div>
+          <div>
+            <span class="font-mono text-[10px] uppercase text-smoke block mb-1">Notas Técnicas</span>
+            <span class="text-ash">Ligero, estándar y fácil de leer con Python (pandas) e indexar desde Excel o SQL.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- *******************************************************************
+         SLIDE 4: ADAPTACIÓN AMARANTA SLIDE 3 — DESCUBRIR (CONSENSUS & SCISPACE)
+    ******************************************************************** -->
+    <section class="slide flex-col justify-center min-h-[72vh]" data-slide="4">
+      <div class="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-ash block mb-2">04 · Flujo de Investigación Jurídica — Etapa 1</span>
+          <h2 class="text-[32px] sm:text-[44px] font-normal tracking-[0.004em] text-white leading-tight">
+            Descubrir Evidencia para Nutrir tu RAG
+          </h2>
+          <p class="text-[16px] text-ash mt-2 max-w-2xl">
+            Antes de construir una base documental RAG, localizamos literatura arbitrada, doctrina comparada y evidencia empírica verificable.
+          </p>
+        </div>
+        <span class="px-3 py-1 rounded-md bg-graphite font-mono text-[11px] text-mist self-start sm:self-auto">Enlaces Interactivos</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+        <!-- Tarjeta Consensus -->
+        <div class="key-card p-6 sm:p-8 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-6">
+              <div class="w-12 h-12 rounded-full bg-obsidian border border-[#363739] flex items-center justify-center">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#56c2ff" stroke-width="2">
+                  <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><path d="M8 11h6M11 8v6"/>
+                </svg>
+              </div>
+              <span class="font-mono text-[11px] px-2.5 py-1 rounded bg-graphite text-ash">consensus.app</span>
+            </div>
+
+            <h3 class="text-[24px] font-medium text-white mb-2">Consensus</h3>
+            <p class="text-[15px] text-ash leading-relaxed mb-5">
+              Buscador científico impulsado por IA que extrae y sintetiza hallazgos directamente de más de 200 millones de artículos académicos revisados por pares, ideal para respaldar argumentos fácticos y sociojurídicos.
+            </p>
+
+            <div class="recessed-well p-4 mb-6">
+              <span class="font-mono text-[10px] uppercase tracking-wider text-smoke block mb-1.5">Caso de uso para Ilex Acción Jurídica:</span>
+              <p class="text-[13px] text-mist font-mono">
+                "¿Qué evidencia empírica existe sobre sesgos raciales en decisiones de medida de aseguramiento o perfilamiento policial?"
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <a href="https://consensus.app/" target="_blank" rel="noopener noreferrer" class="btn-mist flex-1">
+              <span>Abrir Consensus</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            </a>
+            <button onclick="openPreviewModal('https://consensus.app/', 'Consensus — Evidencia Científica para Litigio')" class="btn-ghost-dark">
+              <span>Vista Previa</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tarjeta SciSpace -->
+        <div class="key-card p-6 sm:p-8 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-6">
+              <div class="w-12 h-12 rounded-full bg-obsidian border border-[#363739] flex items-center justify-center">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#59d499" stroke-width="2">
+                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+                </svg>
+              </div>
+              <span class="font-mono text-[11px] px-2.5 py-1 rounded bg-graphite text-ash">scispace.com</span>
+            </div>
+
+            <h3 class="text-[24px] font-medium text-white mb-2">SciSpace</h3>
+            <p class="text-[15px] text-ash leading-relaxed mb-5">
+              Copiloto de lectura profunda que permite interrogar PDFs complejos, desglosar metodologías y construir matrices comparativas de literatura antes de exportar el corpus hacia tu RAG.
+            </p>
+
+            <div class="recessed-well p-4 mb-6">
+              <span class="font-mono text-[10px] uppercase tracking-wider text-smoke block mb-1.5">Caso de uso para Ilex Acción Jurídica:</span>
+              <p class="text-[13px] text-mist font-mono">
+                Contrastar doctrina interamericana y constitucional sobre reparación transformadora con enfoque étnico-racial.
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <a href="https://scispace.com/" target="_blank" rel="noopener noreferrer" class="btn-mist flex-1">
+              <span>Abrir SciSpace</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            </a>
+            <button onclick="openPreviewModal('https://scispace.com/', 'SciSpace — Revisión Profunda de Literatura')" class="btn-ghost-dark">
+              <span>Vista Previa</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- *******************************************************************
+         SLIDE 5: ADAPTACIÓN AMARANTA SLIDE 4 — REVISIÓN RAG & REGLAS DE PROMPT
+    ******************************************************************** -->
+    <section class="slide flex-col justify-center min-h-[72vh]" data-slide="5">
+      <div class="mb-6">
+        <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-ash block mb-2">05 · Flujo de Investigación Jurídica — Etapa 2</span>
+        <h2 class="text-[30px] sm:text-[40px] font-normal tracking-[0.004em] text-white leading-tight">
+          Revisión: RAG en NotebookLM & Reglas del Prompt
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
+        <!-- Izquierda (5 cols): NotebookLM + Reglas del Prompt -->
+        <div class="lg:col-span-5 flex flex-col gap-4">
+          <div class="key-card p-5">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-mono text-[11px] uppercase tracking-wider text-infoblue">1. Crear un RAG Acotado</span>
+              <a href="https://notebook.google.com/" target="_blank" rel="noopener noreferrer" class="font-mono text-[11px] text-mist hover:text-white underline underline-offset-4">
+                notebook.google.com ↗
+              </a>
+            </div>
+            <p class="text-[14px] text-ash leading-relaxed mb-3">
+              Con <strong class="text-white font-medium">NotebookLM</strong> acotamos el universo de respuesta a sentencias públicas, informes de derechos humanos y doctrina previamente curada y libre de datos sensibles.
+            </p>
+            <a href="https://notebook.google.com/" target="_blank" rel="noopener noreferrer" class="btn-ghost-dark w-full text-xs">
+              <span>Abrir Google NotebookLM</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            </a>
+          </div>
+
+          <div class="key-card p-5 flex-1 flex flex-col justify-between">
+            <div>
+              <span class="font-mono text-[11px] uppercase tracking-wider text-mist block mb-3">2. Establecer las Reglas (Prompt)</span>
+              <div class="space-y-2.5">
+                <div class="recessed-well p-3">
+                  <div class="text-[13px] font-semibold text-white">Rol</div>
+                  <p class="text-[12px] text-ash">El perfil de investigador jurídico con su criterio profesional y enfoque metodológico.</p>
+                </div>
+                <div class="recessed-well p-3">
+                  <div class="text-[13px] font-semibold text-white">Contexto</div>
+                  <p class="text-[12px] text-ash">Situación real anonimizada, fuentes cargadas al RAG, audiencia y restricciones.</p>
+                </div>
+                <div class="recessed-well p-3">
+                  <div class="text-[13px] font-semibold text-white">Instrucción</div>
+                  <p class="text-[12px] text-ash">Entregable, formato, exigencia de citas y lo que <strong class="text-white">no debe hacer</strong>.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-4 p-3 rounded-lg bg-ember/50 border border-coral/30 flex items-center gap-2.5">
+              <span class="w-2 h-2 rounded-full bg-coral shrink-0"></span>
+              <p class="text-[12px] text-mist font-medium">
+                No hay normas de etiqueta: <span class="text-white underline decoration-coral">no hay que humanizar la IA</span>. Da instrucciones técnicas y verificables.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Derecha (7 cols): Prompt Ejemplo Adaptado a Ilex con Copiar/Pegar -->
+        <div class="lg:col-span-7 key-card p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-white/10">
+              <div>
+                <span class="px-2 py-0.5 rounded bg-graphite font-mono text-[10px] text-mist uppercase tracking-wider">Prompt de Ejemplo · Ilex Acción Jurídica</span>
+                <h3 class="text-[18px] font-medium text-white mt-1">Análisis RAG de Jurisprudencia sobre Justicia Racial</h3>
+              </div>
+
+              <button id="copy-prompt-btn" onclick="copyExamplePrompt()" class="btn-mist">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                <span id="copy-btn-text">Copiar Prompt</span>
+              </button>
+            </div>
+
+            <div class="recessed-well p-4 sm:p-5 space-y-4 text-[13px] leading-relaxed max-h-[360px] overflow-y-auto">
+              <div>
+                <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-coral block mb-1">Rol</span>
+                <p class="text-mist">
+                  Eres un investigador jurídico experto en Derecho Constitucional colombiano, Sistema Interamericano de Derechos Humanos y litigio estratégico con enfoque étnico-racial. Tienes rigor metodológico en análisis de precedente y trazabilidad documental.
+                </p>
+              </div>
+
+              <div class="border-t border-white/5 pt-3">
+                <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-infoblue block mb-1">Contexto</span>
+                <p class="text-mist">
+                  Estoy preparando un concepto técnico y un borrador de acción constitucional sobre discriminación racial estructural y acceso a la justicia para población afrodescendiente. He cargado en este entorno RAG únicamente sentencias públicas de la Corte Constitucional, estándares de la CIDH e informes institucionales públicos (sin datos personales de víctimas). Necesito sistematizar tres ejes: 1. Estándares probatorios y carga dinámica de la prueba en casos de discriminación; 2. Criterios sobre discriminación indirecta o estructural; 3. Órdenes estructurales y medidas de reparación transformadora dictadas por los jueces.
+                </p>
+              </div>
+
+              <div class="border-t border-white/5 pt-3">
+                <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-successgreen block mb-1">Instrucción</span>
+                <p class="text-mist">
+                  Construye un cuadro comparativo con columnas: [Fuente / Sentencia], [Problema Jurídico], [Subregla Aplicable], [Estándar Probatorio] y [Cita exacta o sección del documento cargado]. Usa exclusivamente las fuentes cargadas en el RAG. Si una fuente no trata alguno de los ejes, indica explícitamente "No consta en el corpus" y no inventes radicados ni doctrina externa.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-[12px] text-ash">
+            <span>Listo para usar en NotebookLM, Copilot o Claude Projects</span>
+            <span id="copy-feedback" class="font-mono text-successgreen opacity-0 transition-opacity">✓ Copiado al portapapeles</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- *******************************************************************
+         SLIDE 6: GOBERNANZA DE DATOS — 4 PREGUNTAS Y SEMÁFORO INTERACTIVO
+         (Template Markdown adjunto)
+    ******************************************************************** -->
+    <section class="slide flex-col justify-center min-h-[72vh]" data-slide="6">
+      <div class="mb-6">
+        <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-ash block mb-2">06 · Gobernanza de Datos para RAG</span>
+        <h2 class="text-[30px] sm:text-[42px] font-normal tracking-[0.004em] text-white leading-tight">
+          Cuatro Preguntas de Control y Semáforo de la Información
+        </h2>
+      </div>
+
+      <!-- 4 Preguntas de Control -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+        <div class="key-card p-4">
+          <span class="font-mono text-[10px] text-infoblue uppercase">Control 01</span>
+          <h3 class="text-[15px] font-semibold text-white mt-1 mb-1">¿Qué datos y de quién?</h3>
+          <p class="text-[12px] text-ash">Verifica si el archivo tiene datos personales, sensibles (origen étnico + identidad) o reservados.</p>
+        </div>
+        <div class="key-card p-4">
+          <span class="font-mono text-[10px] text-infoblue uppercase">Control 02</span>
+          <h3 class="text-[15px] font-semibold text-white mt-1 mb-1">¿Para qué?</h3>
+          <p class="text-[12px] text-ash">El uso debe responder estrictamente a la finalidad legítima de la investigación o defensa.</p>
+        </div>
+        <div class="key-card p-4">
+          <span class="font-mono text-[10px] text-infoblue uppercase">Control 03</span>
+          <h3 class="text-[15px] font-semibold text-white mt-1 mb-1">¿A dónde va?</h3>
+          <p class="text-[12px] text-ash">Distingue entre entornos corporativos aislados y cuentas personales o gratuitas.</p>
+        </div>
+        <div class="key-card p-4">
+          <span class="font-mono text-[10px] text-coral uppercase">Control 04</span>
+          <h3 class="text-[15px] font-semibold text-white mt-1 mb-1">¿Quién responde?</h3>
+          <p class="text-[12px] text-ash">La responsabilidad siempre recae en quien revisa, firma o litiga, nunca en la IA.</p>
+        </div>
+      </div>
+
+      <!-- Semáforo de la Información (Verde / Amarillo / Rojo) -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+        <!-- VERDE -->
+        <div class="key-card p-5 border-t-2 border-t-successgreen">
+          <div class="flex items-center gap-2.5 mb-2">
+            <span class="w-3.5 h-3.5 rounded-full bg-successgreen shadow-[0_0_12px_rgba(89,212,153,0.6)]"></span>
+            <h3 class="text-[17px] font-semibold text-white">Verde · Permitido</h3>
+          </div>
+          <p class="text-[13px] text-ash leading-relaxed">
+            Información ya pública (leyes, sentencias publicadas, informes públicos de DD.HH.), textos propios sin datos de terceros y casos ficticios.
+          </p>
+        </div>
+
+        <!-- AMARILLO -->
+        <div class="key-card p-5 border-t-2 border-t-amberwarn">
+          <div class="flex items-center gap-2.5 mb-2">
+            <span class="w-3.5 h-3.5 rounded-full bg-amberwarn shadow-[0_0_12px_rgba(245,185,66,0.6)]"></span>
+            <h3 class="text-[17px] font-semibold text-white">Amarillo · Con Precaución</h3>
+          </div>
+          <p class="text-[13px] text-ash leading-relaxed">
+            Borradores internos, actas, demandas o diagnósticos <strong class="text-white">previamente anonimizados</strong> y cifras agregadas no reservadas. Solo en herramientas autorizadas.
+          </p>
+        </div>
+
+        <!-- ROJO -->
+        <div class="key-card-warm p-5 border-t-2 border-t-coral">
+          <div class="flex items-center gap-2.5 mb-2">
+            <span class="w-3.5 h-3.5 rounded-full bg-coral shadow-[0_0_12px_rgba(255,99,99,0.7)]"></span>
+            <h3 class="text-[17px] font-semibold text-white">Rojo · Prohibido</h3>
+          </div>
+          <p class="text-[13px] text-mist/90 leading-relaxed">
+            Datos personales (cédulas, teléfonos), <strong class="text-white">datos sensibles</strong> (origen racial vinculado a identidad, salud, testimonios de víctimas), información reservada (Ley 1581/2012 y Ley 1712/2014) y credenciales.
+          </p>
+        </div>
+      </div>
+
+      <!-- Mini Quiz Interactivo del Semáforo -->
+      <div class="key-card p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2.5">
+            <span class="font-mono text-[11px] uppercase tracking-wider text-mist">Práctica en Vivo: Clasifica este documento antes de subirlo al RAG</span>
+            <span id="traffic-counter" class="px-2 py-0.5 rounded bg-graphite border border-[#363739] font-mono text-[11px] text-white font-semibold">1/7</span>
+          </div>
+          <button onclick="nextTrafficScenario()" class="font-mono text-[11px] text-infoblue hover:text-white underline underline-offset-4">
+            Siguiente ejemplo →
+          </button>
+        </div>
+
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="recessed-well p-3.5 flex-1">
+            <p id="traffic-scenario-text" class="text-[14px] text-white font-medium">
+              “PDF con el testimonio sin editar de una lideresa social víctima de amenazas, incluyendo su nombre completo, número de celular y dirección.”
+            </p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="checkTrafficAnswer('verde')" class="px-3.5 py-2 rounded-lg bg-obsidian border border-successgreen/40 hover:bg-successgreen/20 text-successgreen font-mono text-[12px] font-medium">● Verde</button>
+            <button onclick="checkTrafficAnswer('amarillo')" class="px-3.5 py-2 rounded-lg bg-obsidian border border-amberwarn/40 hover:bg-amberwarn/20 text-amberwarn font-mono text-[12px] font-medium">● Amarillo</button>
+            <button onclick="checkTrafficAnswer('rojo')" class="px-3.5 py-2 rounded-lg bg-obsidian border border-coral/40 hover:bg-coral/20 text-coral font-mono text-[12px] font-medium">● Rojo</button>
+          </div>
+        </div>
+        <div id="traffic-feedback" class="mt-3 text-[13px] font-mono text-ash min-h-[20px]">
+          Selecciona un color del semáforo para evaluar el riesgo.
+        </div>
+      </div>
+    </section>
+
+    <!-- *******************************************************************
+         SLIDE 7: HERRAMIENTAS, 5 HÁBITOS CLAVE Y ANONIMIZADOR EN VIVO
+         (Template Markdown adjunto)
+    ******************************************************************** -->
+    <section class="slide flex-col justify-center min-h-[72vh]" data-slide="7">
+      <div class="mb-6">
+        <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-ash block mb-2">07 · Operación Segura en el Día a Día</span>
+        <h2 class="text-[30px] sm:text-[42px] font-normal tracking-[0.004em] text-white leading-tight">
+          Herramientas Autorizadas y Cinco Hábitos Clave
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
+        <!-- Izquierda (6 cols): Manejo según herramienta + Demo Anonimización -->
+        <div class="lg:col-span-6 flex flex-col gap-4">
+          <div class="key-card p-5">
+            <span class="font-mono text-[11px] uppercase tracking-wider text-infoblue block mb-3">Manejo de Datos según la Herramienta</span>
+            <div class="space-y-2.5 text-[13px]">
+              <div class="recessed-well p-3">
+                <strong class="text-white">Entornos Institucionales (ej. Copilot / Workspace trabajo):</strong>
+                <span class="text-ash"> Cifrado y aislamiento organizacional; no entrenan modelos base, pero <strong class="text-coral">no autorizan subir datos en rojo</strong>.</span>
+              </div>
+              <div class="recessed-well p-3">
+                <strong class="text-white">Búsqueda Web Integrada:</strong>
+                <span class="text-ash"> Las consultas salen del entorno protegido; redactarlas como búsquedas públicas sin datos reservados.</span>
+              </div>
+              <div class="recessed-well p-3">
+                <strong class="text-white">Agentes Personalizados / Cuentas Gratuitas:</strong>
+                <span class="text-ash"> Agentes de terceros requieren validación técnica previa. Evitar cuentas gratuitas con información institucional o de casos reales.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Demo interactiva de Anonimización -->
+          <div class="key-card p-5 flex-1 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-mono text-[11px] uppercase text-successgreen">Demo Hábito #1 · Anonimizar antes del RAG</span>
+                <button onclick="toggleAnonymizeDemo()" id="anon-btn" class="btn-mist !py-1 !px-3 text-xs">
+                  Aplicar Anonimización
+                </button>
+              </div>
+              <div id="anon-box" class="recessed-well p-3.5 text-[13px] font-mono leading-relaxed text-coral">
+                "La señora María Fernanda Rentería (C.C. 52.890.114), residente en Quibdó, fue detenida sin orden judicial el 14 de marzo frente a la Estación Norte..."
+              </div>
+            </div>
+            <p class="mt-3 text-[12px] text-smoke">
+              Al finalizar el análisis en el RAG, completas manualmente los datos reales fuera de la herramienta de IA.
+            </p>
+          </div>
+        </div>
+
+        <!-- Derecha (6 cols): Los 5 Hábitos Clave -->
+        <div class="lg:col-span-6 key-card p-6 flex flex-col justify-between">
+          <div>
+            <span class="font-mono text-[11px] uppercase tracking-wider text-mist block mb-4">Cinco Hábitos Clave del Investigador Jurídico</span>
+
+            <div class="space-y-3">
+              <div class="recessed-well p-3.5 flex items-start gap-3">
+                <span class="w-6 h-6 rounded-md bg-graphite font-mono text-[12px] text-white flex items-center justify-center shrink-0">1</span>
+                <div>
+                  <h4 class="text-[14px] font-semibold text-white">Anonimizar</h4>
+                  <p class="text-[12px] text-ash">Usar marcadores como <code class="text-mist">[PERSONA]</code>, <code class="text-mist">[ENTIDAD]</code> o <code class="text-mist">[COMUNIDAD]</code> y reincorporar datos reales manualmente al final.</p>
+                </div>
+              </div>
+
+              <div class="recessed-well p-3.5 flex items-start gap-3">
+                <span class="w-6 h-6 rounded-md bg-graphite font-mono text-[12px] text-white flex items-center justify-center shrink-0">2</span>
+                <div>
+                  <h4 class="text-[14px] font-semibold text-white">Minimizar</h4>
+                  <p class="text-[12px] text-ash">Compartir únicamente el fragmento jurídico necesario, evitando cargar expedientes completos sin depurar.</p>
+                </div>
+              </div>
+
+              <div class="recessed-well p-3.5 flex items-start gap-3">
+                <span class="w-6 h-6 rounded-md bg-graphite font-mono text-[12px] text-white flex items-center justify-center shrink-0">3</span>
+                <div>
+                  <h4 class="text-[14px] font-semibold text-white">Usar el canal oficial</h4>
+                  <p class="text-[12px] text-ash">Trabajar siempre desde herramientas y cuentas autorizadas por la organización.</p>
+                </div>
+              </div>
+
+              <div class="recessed-well p-3.5 flex items-start gap-3">
+                <span class="w-6 h-6 rounded-md bg-graphite font-mono text-[12px] text-white flex items-center justify-center shrink-0">4</span>
+                <div>
+                  <h4 class="text-[14px] font-semibold text-white">Verificar siempre</h4>
+                  <p class="text-[12px] text-ash">Contrastar citas, sentencias, cifras y normas contra la fuente original antes de radicar o publicar.</p>
+                </div>
+              </div>
+
+              <div class="recessed-well p-3.5 flex items-start gap-3 border border-coral/25">
+                <span class="w-6 h-6 rounded-md bg-ember font-mono text-[12px] text-coral flex items-center justify-center shrink-0">5</span>
+                <div>
+                  <h4 class="text-[14px] font-semibold text-white">Reportar incidentes</h4>
+                  <p class="text-[12px] text-ash">Avisar de inmediato a la coordinación jurídica y al área de seguridad si se ingresó un dato indebido.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- *******************************************************************
+         SLIDE 8: CIERRE — GRACIAS, CONTACTO Y CÓDIGOS QR
+    ******************************************************************** -->
+    <section class="slide flex-col justify-center min-h-[72vh]" data-slide="8">
+      <div class="text-center max-w-3xl mx-auto mb-8">
+        <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-coral block mb-2">08 · Cierre & Ecosistema</span>
+        <h2 class="text-[42px] sm:text-[56px] font-normal tracking-[0.004em] text-white leading-tight mb-3">
+          ¡Muchas Gracias!
+        </h2>
+        <p class="text-[16px] text-ash mb-5">
+          Construyamos arquitecturas RAG rigurosas, éticas y al servicio de la justicia.
+        </p>
+
+        <!-- Contacto con copiado rápido -->
+        <div class="inline-flex flex-wrap items-center justify-center gap-3 px-4 py-2.5 rounded-xl bg-ink border border-[#363739]">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff6363" stroke-width="2">
+            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
+          </svg>
+          <a href="mailto:carlos.conde@uexternado.edu.co" class="font-mono text-[14px] text-white hover:text-coral transition-colors">
+            carlos.conde@uexternado.edu.co
+          </a>
+          <button onclick="copyEmail()" class="px-2.5 py-1 rounded bg-graphite hover:bg-mist hover:text-iron font-mono text-[11px] text-mist transition-colors">
+            Copiar correo
+          </button>
+        </div>
+      </div>
+
+      <!-- 3 Códigos QR -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto w-full">
+
+        <!-- QR 1: Blog del Departamento de Propiedad Intelectual -->
+        <div class="key-card-warm p-6 flex flex-col items-center text-center">
+          <span class="px-2.5 py-0.5 rounded bg-coral/20 border border-coral/30 font-mono text-[10px] text-coral uppercase tracking-wider mb-3">01 · Blog Académico</span>
+          <h3 class="text-[17px] font-medium text-white mb-1 leading-snug">Blog Departamento de Propiedad Intelectual</h3>
+          <p class="text-[12px] text-mist/80 mb-4">propintel.uexternado.edu.co</p>
+          <div class="bg-white p-3 rounded-xl mb-4 shadow-inner">
+            <div id="qr-propintel" class="qr-box"></div>
+          </div>
+          <a href="https://propintel.uexternado.edu.co/" target="_blank" rel="noopener noreferrer" class="btn-mist w-full text-xs">
+            <span>Visitar Blog Propintel ↗</span>
+          </a>
+        </div>
+
+        <!-- QR 2: Comunidad Next Leap -->
+        <div class="key-card p-6 flex flex-col items-center text-center">
+          <span class="px-2.5 py-0.5 rounded bg-graphite font-mono text-[10px] text-ash uppercase tracking-wider mb-3">02 · Comunidad</span>
+          <h3 class="text-[18px] font-medium text-white mb-1">Comunidad Next Leap</h3>
+          <p class="text-[12px] text-ash mb-4">@nextleapspace en Instagram</p>
+          <div class="bg-white p-3 rounded-xl mb-4 shadow-inner">
+            <div id="qr-community" class="qr-box"></div>
+          </div>
+          <a href="https://www.instagram.com/nextleapspace/" target="_blank" rel="noopener noreferrer" class="btn-ghost-dark w-full text-xs">
+            <span>Abrir Instagram ↗</span>
+          </a>
+        </div>
+
+        <!-- QR 3: Página de NXLP -->
+        <div class="key-card p-6 flex flex-col items-center text-center">
+          <span class="px-2.5 py-0.5 rounded bg-graphite font-mono text-[10px] text-ash uppercase tracking-wider mb-3">03 · Ecosistema</span>
+          <h3 class="text-[18px] font-medium text-white mb-1">Página de NXLP</h3>
+          <p class="text-[12px] text-ash mb-4">nxlp.space</p>
+          <div class="bg-white p-3 rounded-xl mb-4 shadow-inner">
+            <div id="qr-nxlp" class="qr-box"></div>
+          </div>
+          <a href="https://nxlp.space/" target="_blank" rel="noopener noreferrer" class="btn-ghost-dark w-full text-xs">
+            <span>Visitar nxlp.space ↗</span>
+          </a>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =====================================================================
+       BARRA DE CONTROL INFERIOR (PROGRESO, CRONÓMETRO Y NAVEGACIÓN)
+  ====================================================================== -->
+  <footer class="fixed bottom-3 left-0 right-0 z-40 px-3 sm:px-6 pointer-events-none">
+    <div class="glass-nav max-w-[1240px] mx-auto px-4 py-2.5 flex items-center justify-between gap-4 pointer-events-auto">
+
+      <div class="flex items-center gap-3">
+        <span id="slide-counter" class="font-mono text-[12px] text-white font-medium">01 / 09</span>
+        <div class="w-24 sm:w-40 h-1.5 bg-graphite rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full bg-coral transition-all duration-300" style="width: 11.1%;"></div>
+        </div>
+      </div>
+
+      <!-- Cronómetro discreto de sesión -->
+      <div class="hidden sm:flex items-center gap-2">
+        <button onclick="toggleTimer()" class="px-2.5 py-1 rounded-md bg-obsidian border border-[#2f3031] hover:border-ash font-mono text-[11px] text-ash hover:text-white flex items-center gap-1.5 transition-colors" title="Iniciar/Pausar cronómetro">
+          <span id="timer-dot" class="w-1.5 h-1.5 rounded-full bg-smoke"></span>
+          <span id="timer-display">01:30:00</span>
+        </button>
+        <button onclick="resetTimer()" class="font-mono text-[10px] text-smoke hover:text-ash" title="Reiniciar reloj">↺</button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="prevSlide()" id="btn-prev" class="btn-ghost-dark !py-1.5 !px-3 text-xs disabled:opacity-35">
+          <span>← Anterior</span>
+        </button>
+        <button onclick="nextSlide()" id="btn-next" class="btn-mist !py-1.5 !px-3.5 text-xs">
+          <span>Siguiente →</span>
+        </button>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       MODAL DE VISTA PREVIA WEB INTEGRADA
+  ====================================================================== -->
+  <div id="preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-3 sm:p-6">
+    <div class="key-card w-full max-w-6xl h-[85vh] flex flex-col overflow-hidden bg-ink">
+      <div class="px-4 py-3 bg-obsidian border-b border-[#2f3031] flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <button onclick="closePreviewModal()" class="w-3 h-3 rounded-full bg-coral hover:opacity-80" title="Cerrar"></button>
+          <span class="w-3 h-3 rounded-full bg-graphite"></span>
+          <span class="w-3 h-3 rounded-full bg-graphite"></span>
+          <span id="preview-modal-title" class="ml-2 font-mono text-[12px] text-mist truncate">Vista Previa</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <a id="preview-external-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-ghost-dark !py-1 !px-2.5 text-xs">
+            <span>Abrir en pestaña nueva ↗</span>
+          </a>
+          <button onclick="closePreviewModal()" class="btn-mist !py-1 !px-3 text-xs">
+            <span>Cerrar</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="relative flex-1 bg-void">
+        <iframe id="preview-iframe" src="" class="w-full h-full border-0 relative z-10" title="Navegador integrado"></iframe>
+        <div class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center z-0">
+          <p class="text-ash text-sm mb-2">Cargando entorno interactivo...</p>
+          <p class="text-smoke text-xs max-w-md mb-4">Si el sitio bloquea la incrustación por políticas de seguridad, ábrelo directamente en una nueva pestaña.</p>
+          <a id="preview-fallback-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-mist">
+            <span>Abrir enlace directo ↗</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL DE DISCUSIÓN EN CLASE (DEBATE SOCRÁTICO)
+  ====================================================================== -->
+  <div id="discussion-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
+    <div class="key-card-warm w-full max-w-2xl p-6 sm:p-8 relative">
+      <div class="flex items-center justify-between mb-4">
+        <span class="px-2.5 py-1 rounded bg-coral/20 border border-coral/30 font-mono text-[11px] text-coral uppercase tracking-wider">
+          Debate en Vivo · Ilex Acción Jurídica
+        </span>
+        <button onclick="toggleDiscussionModal()" class="text-ash hover:text-white font-mono text-sm">✕</button>
+      </div>
+
+      <h3 id="discussion-question" class="text-[21px] sm:text-[25px] font-normal text-white leading-snug mb-6">
+        ¿Qué documentos de la práctica de Ilex Acción Jurídica tendrían mayor impacto si se organizaran hoy en un corpus RAG verificado?
+      </h3>
+
+      <div class="mb-5">
+        <label class="font-mono text-[11px] uppercase tracking-wider text-ash block mb-2">Notas y acuerdos del equipo (pizarra en vivo):</label>
+        <textarea id="discussion-notes" rows="3" placeholder="Registra aquí ideas de corpus, riesgos identificados o reglas de anonimización..." class="w-full rounded-lg bg-obsidian border border-[#363739] p-3 text-[14px] text-white placeholder-smoke focus:outline-none focus:border-coral"></textarea>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex gap-2">
+          <button onclick="setPresetQuestion(0)" class="btn-ghost-dark !py-1.5 !px-2.5 text-xs">Pregunta 1</button>
+          <button onclick="setPresetQuestion(1)" class="btn-ghost-dark !py-1.5 !px-2.5 text-xs">Pregunta 2</button>
+          <button onclick="setPresetQuestion(2)" class="btn-ghost-dark !py-1.5 !px-2.5 text-xs">Pregunta 3</button>
+        </div>
+        <button onclick="toggleDiscussionModal()" class="btn-mist">
+          <span>Volver a la presentación</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       NOTIFICACIÓN TOAST (SIN ALERT)
+  ====================================================================== -->
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-lg bg-graphite border border-[#363739] text-white text-[13px] font-medium shadow-xl opacity-0 translate-y-2 pointer-events-none transition-all duration-300 flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-successgreen"></span>
+    <span id="toast-message">Acción completada</span>
+  </div>
+
+  <!-- =====================================================================
+       LÓGICA INTERACTIVA DE LA PRESENTACIÓN
+  ====================================================================== -->
+  <script>
+    // Estado principal de navegación
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    const totalSlides = slides.length;
+
+    // Preguntas predefinidas para debate
+    const presetQuestions = [
+      '¿Qué documentos de la práctica de Ilex Acción Jurídica tendrían mayor impacto si se organizaran hoy en un corpus RAG verificado?',
+      '¿Qué protocolo mínimo de anonimización debemos exigir antes de subir un borrador o relato de hechos a una herramienta de IA?',
+      '¿Cómo garantizamos que cada cita entregada por el RAG sea verificada contra la fuente oficial antes de radicar una acción judicial?'
+    ];
+
+    // Datos del simulador RAG (Slide 2)
+    let activeRagCase = 0;
+    const ragCases = [
+      {
+        q: '¿Qué criterios probatorios exige la Corte en casos de discriminación racial?',
+        db: 'Búsqueda por similitud en corpus jurídico indexado de Ilex.',
+        chunks: 'Fuentes recuperadas: Sentencia T-691/12 · Manual de Acciones Constitucionales (Ilex)',
+        noRagOutput: '⚠ LLM SIN RAG (Sin trazabilidad / Riesgo de alucinación): "La Corte Constitucional, en la Sentencia T-412 de 2018 y la Ley 1945 de 2019, estableció que las víctimas de discriminación racial deben aportar pruebas documentales plenas o grabaciones certificadas..." [✕ Radicados inexistentes o imprecisos, sin enlace verificable y contradice la inversión de la carga de la prueba].',
+        output: '✓ Respuesta trazable (Con RAG): En escenarios de discriminación racial estructural, la jurisprudencia constitucional reconoce la dificultad probatoria y activa la carga dinámica de la prueba cuando existen indicios razonables de trato discriminatorio, trasladando al accionado el deber de demostrar criterios objetivos y razonables.',
+        sources: [
+          {
+            label: 'Sentencia T-691 de 2012 (Corte Constitucional)',
+            url: 'https://www.corteconstitucional.gov.co/relatoria/2012/T-691-12.HTM'
+          },
+          {
+            label: 'Manual de Acciones Constitucionales (Ilex Acción Jurídica)',
+            url: 'https://ilexaccionjuridica.org/wp-content/uploads/2025/07/12345-MANUAL-ACCIONES-CONSTITUCIONALES__.pdf'
+          }
+        ]
+      },
+      {
+        q: '¿Qué límites constitucionales existen frente al perfilamiento racial en requisas policiales?',
+        db: 'Búsqueda vectorial en jurisprudencia constitucional e informe de Ilex sobre abuso policial.',
+        chunks: 'Fuentes recuperadas: Sentencia C-134/21 · Informe Abuso Policial (Ilex)',
+        noRagOutput: '⚠ LLM SIN RAG (Sin trazabilidad / Riesgo de alucinación): "Según el Código de Policía reformado en 2022 y la Sentencia C-289 de 2020, los agentes pueden realizar registros preventivos discrecionales por sospecha general en zonas priorizadas..." [✕ Cita imprecisa, omite el análisis de perfilamiento racial documentado por Ilex y carece de soporte verificable].',
+        output: '✓ Respuesta trazable (Con RAG): Las actuaciones y controles policiales deben ceñirse estrictamente a criterios objetivos, necesarios y proporcionales, proscribiendo el perfilamiento racial y el abuso policial que afectan desproporcionadamente a jóvenes afrodescendientes y vulneran la igualdad y la libertad personal.',
+        sources: [
+          {
+            label: 'Sentencia C-134 de 2021 (Corte Constitucional)',
+            url: 'https://www.corteconstitucional.gov.co/relatoria/2021/c-134-21.htm'
+          },
+          {
+            label: 'Informe Abuso Policial (Ilex Acción Jurídica)',
+            url: 'https://ilexaccionjuridica.org/wp-content/uploads/2022/03/Abuso-Policial-Final-web.pdf'
+          }
+        ]
+      },
+      {
+        q: '¿Cómo protege la Corte Constitucional la producción artesanal del Viche/Biche frente al monopolio de licores?',
+        db: 'Búsqueda vectorial en jurisprudencia sobre derechos culturales y economía comunitaria.',
+        chunks: 'Fuente recuperada: Sentencia C-480/19 (Corte Constitucional)',
+        noRagOutput: '⚠ LLM SIN RAG (Sin trazabilidad / Riesgo de alucinación): "El viche está regulado únicamente como licor comercial bajo el monopolio departamental sin excepciones constitucionales, salvo licencia sanitaria ordinaria del INVIMA según el Decreto 901 de 2017..." [✕ Desconoce el fallo constitucional específico sobre protección cultural y económica de comunidades negras del Pacífico].',
+        output: '✓ Respuesta trazable (Con RAG): La Corte Constitucional protegió el valor ancestral, cultural y la economía comunitaria en torno a la producción artesanal de bebidas tradicionales como el viche/biche por parte de las comunidades negras y afrodescendientes del Pacífico, diferenciándola de la industria comercial sujeta al monopolio rentístico de licores.',
+        sources: [
+          {
+            label: 'Sentencia C-480 de 2019 (Corte Constitucional)',
+            url: 'https://www.corteconstitucional.gov.co/relatoria/2019/C-480-19.htm'
+          }
+        ]
+      }
+    ];
+
+    // Datos del selector de formatos (Slide 3)
+    const formatCatalog = {
+      csv: {
+        ideal: '.csv',
+        alt: '.xlsx, .json',
+        notes: 'Ligero, estándar y fácil de leer con Python (pandas) e indexar. Preferencia: .csv > .xlsx > .json.'
+      },
+      pdf: {
+        ideal: '.pdf → .txt',
+        alt: '.docx',
+        notes: 'Estándar de documentos legales y manuales. Extracción con pdfplumber/PyPDF2; si es escaneado requiere OCR (Tesseract, Adobe OCR).'
+      },
+      txt: {
+        ideal: '.txt',
+        alt: '.md (Markdown)',
+        notes: 'Texto plano limpio sin estilos innecesarios; ideal tras normalizar y eliminar ruido de encabezados o firmas.'
+      },
+      json: {
+        ideal: '.json',
+        alt: '.yaml',
+        notes: 'Preserva estructura jerárquica, metadatos (fecha, radicado, autoridad) y salidas de APIs.'
+      },
+      parquet: {
+        ideal: '.parquet',
+        alt: '.csv',
+        notes: 'Formato columnar escalable y comprimido para tablas grandes de datos cuantitativos o registros masivos.'
+      }
+    };
+
+    // Escenarios del quiz interactivo del Semáforo (Slide 6)
+    let trafficIndex = 0;
+    const trafficScenarios = [
+      {
+        text: '“PDF con el testimonio sin editar de una lideresa social víctima de amenazas, incluyendo su nombre completo, número de celular y dirección.”',
+        correct: 'rojo',
+        explain: 'ROJO (Prohibido): Contiene datos personales y sensibles de alto riesgo (Ley 1581 de 2012). Nunca debe subirse sin anonimización estricta ni a herramientas no autorizadas.'
+      },
+      {
+        text: '“Sentencia T-691 de 2012 descargada de la relatoría oficial de la Corte Constitucional y un informe público de la CIDH.”',
+        correct: 'verde',
+        explain: 'VERDE (Permitido): Es información oficial de dominio público, ideal para construir la base de conocimiento de un RAG jurídico.'
+      },
+      {
+        text: '“Borrador interno de una acción de tutela donde todos los nombres, cédulas y lugares específicos ya fueron reemplazados por [ACCIONANTE] y [ENTIDAD].”',
+        correct: 'amarillo',
+        explain: 'AMARILLO (Con precaución): Al estar previamente anonimizado, puede analizarse únicamente en el canal institucional autorizado.'
+      },
+      {
+        text: '“Hoja de cálculo con teléfonos, correos personales, historia clínica y ubicación exacta de 40 víctimas acompañadas en un caso de abuso policial.”',
+        correct: 'rojo',
+        explain: 'ROJO (Prohibido): Reúne datos personales, datos sensibles de salud e información de seguridad de víctimas. Jamás debe ingresarse a una IA.'
+      },
+      {
+        text: '“Manual de Acciones Constitucionales publicado abiertamente en la página web de Ilex Acción Jurídica para consulta ciudadana.”',
+        correct: 'verde',
+        explain: 'VERDE (Permitido): Es una publicación oficial abierta al público y libre de datos personales reservados.'
+      },
+      {
+        text: '“Acta interna de estrategia de litigio ya depurada y sin nombres reales, con cifras agregadas de casos atendidos en el año.”',
+        correct: 'amarillo',
+        explain: 'AMARILLO (Con precaución): Al ser un documento interno anonimizado con cifras agregadas no reservadas, requiere usar exclusivamente herramientas institucionales autorizadas.'
+      },
+      {
+        text: '“Caso hipotético redactado por el equipo para un taller de formación sobre discriminación racial, usando nombres y hechos completamente ficticios.”',
+        correct: 'verde',
+        explain: 'VERDE (Permitido): Los casos ficticios creados para entrenamiento o pruebas no exponen derechos ni datos de personas reales.'
+      }
+    ];
+
+    // Estado de demo de anonimización (Slide 7)
+    let isAnonymized = false;
+
+    // Inicialización
+    window.addEventListener('DOMContentLoaded', () => {
+      updateSlideUI();
+      updateTimerDisplay();
+      generateQRCodes();
+    });
+
+    // Navegación
+    function goToSlide(index) {
+      if (index < 0 || index >= totalSlides) return;
+      slides[currentSlide].classList.remove('active');
+      currentSlide = index;
+      slides[currentSlide].classList.add('active');
+      updateSlideUI();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function nextSlide() {
+      if (currentSlide < totalSlides - 1) goToSlide(currentSlide + 1);
+    }
+
+    function prevSlide() {
+      if (currentSlide > 0) goToSlide(currentSlide - 1);
+    }
+
+    function updateSlideUI() {
+      const counterEl = document.getElementById('slide-counter');
+      const progressEl = document.getElementById('progress-bar');
+      const btnPrev = document.getElementById('btn-prev');
+      const btnNext = document.getElementById('btn-next');
+
+      counterEl.textContent = `${String(currentSlide + 1).padStart(2, '0')} / ${String(totalSlides).padStart(2, '0')}`;
+      progressEl.style.width = `${((currentSlide + 1) / totalSlides) * 100}%`;
+
+      btnPrev.disabled = currentSlide === 0;
+      if (currentSlide === totalSlides - 1) {
+        btnNext.innerHTML = '<span>Inicio ↺</span>';
+        btnNext.onclick = () => goToSlide(0);
+      } else {
+        btnNext.innerHTML = '<span>Siguiente →</span>';
+        btnNext.onclick = nextSlide;
+      }
+
+      document.querySelectorAll('.nav-dot').forEach((btn) => {
+        const navIdx = parseInt(btn.getAttribute('data-nav'), 10);
+        if (navIdx === currentSlide) {
+          btn.classList.add('bg-graphite', 'text-white');
+          btn.classList.remove('text-ash');
+        } else {
+          btn.classList.remove('bg-graphite', 'text-white');
+          btn.classList.add('text-ash');
+        }
+      });
+    }
+
+    // Teclado y Swipe táctil
+    document.addEventListener('keydown', (e) => {
+      if (document.activeElement && ['TEXTAREA', 'INPUT'].includes(document.activeElement.tagName)) return;
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') nextSlide();
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') prevSlide();
+      else if (e.key === 'Escape') {
+        closePreviewModal();
+        document.getElementById('discussion-modal').classList.add('hidden');
+        document.getElementById('discussion-modal').classList.remove('flex');
+      }
+    });
+
+    let touchStartX = 0;
+    document.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+    document.addEventListener('touchend', (e) => {
+      const diff = e.changedTouches[0].screenX - touchStartX;
+      if (diff < -60) nextSlide();
+      else if (diff > 60) prevSlide();
+    }, { passive: true });
+
+    // Cronómetro de sesión (01:30:00 por defecto)
+    let totalSeconds = 90 * 60;
+    let timerInterval = null;
+
+    function toggleTimer() {
+      const dot = document.getElementById('timer-dot');
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        dot.classList.remove('bg-coral', 'animate-pulse');
+        dot.classList.add('bg-smoke');
+      } else {
+        dot.classList.remove('bg-smoke');
+        dot.classList.add('bg-coral', 'animate-pulse');
+        timerInterval = setInterval(() => {
+          if (totalSeconds > 0) {
+            totalSeconds--;
+            updateTimerDisplay();
+          } else {
+            clearInterval(timerInterval);
+          }
+        }, 1000);
+      }
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      totalSeconds = 90 * 60;
+      updateTimerDisplay();
+      const dot = document.getElementById('timer-dot');
+      dot.classList.remove('bg-coral', 'animate-pulse');
+      dot.classList.add('bg-smoke');
+    }
+
+    function updateTimerDisplay() {
+      const hrs = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+      const mins = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+      const secs = String(totalSeconds % 60).padStart(2, '0');
+      document.getElementById('timer-display').textContent = `${hrs}:${mins}:${secs}`;
+    }
+
+    // Simulador RAG (Slide 2)
+    function selectRagCase(idx) {
+      activeRagCase = idx;
+      const c = ragCases[idx];
+      document.getElementById('rag-q-text').textContent = c.q;
+      document.getElementById('rag-db-text').textContent = c.db;
+      document.getElementById('rag-chunk-text').textContent = c.chunks;
+
+      [0, 1, 2].forEach((i) => {
+        const btn = document.getElementById(`rag-case-${i}`);
+        if (i === idx) {
+          btn.className = 'px-3 py-1.5 rounded-lg bg-graphite border border-coral/50 text-white text-[12px] font-medium';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-lg bg-obsidian border border-[#2f3031] text-ash hover:text-white text-[12px] font-medium';
+        }
+      });
+
+      clearRagNodes();
+      document.getElementById('rag-sim-output').innerHTML = 'Caso cargado. Pulsa <strong class="text-coral">"⚠ Simular LLM sin RAG"</strong> para comparar o <strong class="text-white">"▶ Ejecutar Flujo RAG"</strong> para ver la respuesta trazable.';
+    }
+
+    function clearRagNodes() {
+      for (let i = 1; i <= 5; i++) {
+        const node = document.getElementById(`rag-node-${i}`);
+        node.classList.remove('step-active', 'opacity-30');
+      }
+    }
+
+    function runNoRagSimulation() {
+      clearRagNodes();
+      const out = document.getElementById('rag-sim-output');
+      out.innerHTML = '<span class="text-coral">Consultando LLM tradicional sin acceso a fuentes (saltando búsqueda vectorial)...</span>';
+
+      // Resaltar solo Pregunta (1) y Output (5), atenuando los pasos RAG (2, 3, 4)
+      document.getElementById('rag-node-1').classList.add('step-active');
+      document.getElementById('rag-node-2').classList.add('opacity-30');
+      document.getElementById('rag-node-3').classList.add('opacity-30');
+      document.getElementById('rag-node-4').classList.add('opacity-30');
+
+      setTimeout(() => {
+        document.getElementById('rag-node-5').classList.add('step-active');
+        out.innerHTML = `<div class="text-coral">${ragCases[activeRagCase].noRagOutput}</div>`;
+      }, 450);
+    }
+
+    function runRagPipeline() {
+      clearRagNodes();
+      const out = document.getElementById('rag-sim-output');
+      out.innerHTML = '<span class="text-infoblue">Ejecutando consulta en el pipeline RAG...</span>';
+
+      const current = ragCases[activeRagCase];
+      const linksHtml = current.sources
+        .map(
+          (src) =>
+            `<a href="${src.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-graphite border border-infoblue/40 text-infoblue hover:text-white hover:border-white transition-colors text-[11px]"><span>🔗 ${src.label}</span><span>↗</span></a>`
+        )
+        .join('');
+
+      for (let step = 1; step <= 5; step++) {
+        setTimeout(() => {
+          document.getElementById(`rag-node-${step}`).classList.add('step-active');
+          if (step === 5) {
+            out.innerHTML = `
+              <div class="text-successgreen mb-3">${current.output}</div>
+              <div class="pt-2.5 border-t border-white/10 flex flex-wrap items-center gap-2">
+                <span class="text-[11px] uppercase text-ash">Trazabilidad verificable:</span>
+                ${linksHtml}
+              </div>
+            `;
+          }
+        }, step * 320);
+      }
+    }
+
+    // Selector de Formatos (Slide 3)
+    function selectFormat(key) {
+      const f = formatCatalog[key];
+      document.querySelectorAll('.fmt-btn').forEach((btn) => {
+        if (btn.getAttribute('data-fmt') === key) {
+          btn.className = 'fmt-btn px-3 py-1.5 rounded-lg bg-mist text-iron font-mono text-[12px] font-semibold';
+        } else {
+          btn.className = 'fmt-btn px-3 py-1.5 rounded-lg bg-obsidian border border-[#2f3031] text-ash hover:text-white font-mono text-[12px]';
+        }
+      });
+
+      document.getElementById('format-detail').innerHTML = `
+        <div>
+          <span class="font-mono text-[10px] uppercase text-smoke block mb-1">Formato Ideal</span>
+          <span class="text-white font-semibold font-mono">${f.ideal}</span>
+        </div>
+        <div>
+          <span class="font-mono text-[10px] uppercase text-smoke block mb-1">Alternativas</span>
+          <span class="text-mist font-mono">${f.alt}</span>
+        </div>
+        <div>
+          <span class="font-mono text-[10px] uppercase text-smoke block mb-1">Notas Técnicas</span>
+          <span class="text-ash">${f.notes}</span>
+        </div>
+      `;
+    }
+
+    // Copiar Prompt de Ejemplo (Slide 5)
+    function copyExamplePrompt() {
+      const promptText = `Rol:
+Eres un investigador jurídico experto en Derecho Constitucional colombiano, Sistema Interamericano de Derechos Humanos y litigio estratégico con enfoque étnico-racial. Tienes rigor metodológico en análisis de precedente y trazabilidad documental.
+
+Contexto:
+Estoy preparando un concepto técnico y un borrador de acción constitucional sobre discriminación racial estructural y acceso a la justicia para población afrodescendiente. He cargado en este entorno RAG únicamente sentencias públicas de la Corte Constitucional, estándares de la CIDH e informes institucionales públicos (sin datos personales de víctimas). Necesito sistematizar tres ejes: 1. Estándares probatorios y carga dinámica de la prueba en casos de discriminación; 2. Criterios sobre discriminación indirecta o estructural; 3. Órdenes estructurales y medidas de reparación transformadora dictadas por los jueces.
+
+Instrucción:
+Construye un cuadro comparativo con columnas: [Fuente / Sentencia], [Problema Jurídico], [Subregla Aplicable], [Estándar Probatorio] y [Cita exacta o sección del documento cargado]. Usa exclusivamente las fuentes cargadas en el RAG. Si una fuente no trata alguno de los ejes, indica explícitamente "No consta en el corpus" y no inventes radicados ni doctrina externa.`;
+
+      copyToClipboardFallback(promptText, () => {
+        const btnText = document.getElementById('copy-btn-text');
+        const feedback = document.getElementById('copy-feedback');
+        btnText.textContent = '¡Prompt Copiado!';
+        feedback.classList.remove('opacity-0');
+        showToast('Prompt copiado al portapapeles. Listo para usar en tu RAG.');
+        setTimeout(() => {
+          btnText.textContent = 'Copiar Prompt';
+          feedback.classList.add('opacity-0');
+        }, 2600);
+      });
+    }
+
+    function copyEmail() {
+      copyToClipboardFallback('carlos.conde@uexternado.edu.co', () => {
+        showToast('Correo copiado: carlos.conde@uexternado.edu.co');
+      });
+    }
+
+    function copyToClipboardFallback(text, onSuccess) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        if (onSuccess) onSuccess();
+      } catch (err) {
+        showToast('No se pudo copiar automáticamente.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // Quiz Semáforo (Slide 6)
+    function checkTrafficAnswer(choice) {
+      const s = trafficScenarios[trafficIndex];
+      const fb = document.getElementById('traffic-feedback');
+      if (choice === s.correct) {
+        fb.innerHTML = `<span class="text-successgreen">✓ ¡Correcto!</span> <span class="text-mist">${s.explain}</span>`;
+      } else {
+        fb.innerHTML = `<span class="text-coral">✕ Revisa el riesgo:</span> <span class="text-mist">${s.explain}</span>`;
+      }
+    }
+
+    function nextTrafficScenario() {
+      trafficIndex = (trafficIndex + 1) % trafficScenarios.length;
+      document.getElementById('traffic-scenario-text').textContent = trafficScenarios[trafficIndex].text;
+      document.getElementById('traffic-counter').textContent = `${trafficIndex + 1}/${trafficScenarios.length}`;
+      document.getElementById('traffic-feedback').textContent = 'Selecciona un color del semáforo para evaluar el riesgo.';
+    }
+
+    // Demo Anonimización (Slide 7)
+    function toggleAnonymizeDemo() {
+      const box = document.getElementById('anon-box');
+      const btn = document.getElementById('anon-btn');
+      isAnonymized = !isAnonymized;
+      if (isAnonymized) {
+        box.className = 'recessed-well p-3.5 text-[13px] font-mono leading-relaxed text-successgreen';
+        box.textContent = '"[PERSONA_A] ([ID_RESERVADO]), residente en [MUNICIPIO_1], fue detenida sin orden judicial en [FECHA_1] frente a [ESTACION_POLICIAL]..."';
+        btn.textContent = 'Ver Texto Original (Riesgo)';
+      } else {
+        box.className = 'recessed-well p-3.5 text-[13px] font-mono leading-relaxed text-coral';
+        box.textContent = '"La señora María Fernanda Rentería (C.C. 52.890.114), residente en Quibdó, fue detenida sin orden judicial el 14 de marzo frente a la Estación Norte..."';
+        btn.textContent = 'Aplicar Anonimización';
+      }
+    }
+
+    // Modales
+    function openPreviewModal(url, title) {
+      document.getElementById('preview-modal-title').textContent = title;
+      document.getElementById('preview-iframe').src = url;
+      document.getElementById('preview-external-link').href = url;
+      document.getElementById('preview-fallback-link').href = url;
+      const modal = document.getElementById('preview-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePreviewModal() {
+      document.getElementById('preview-iframe').src = '';
+      const modal = document.getElementById('preview-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function toggleDiscussionModal() {
+      const modal = document.getElementById('discussion-modal');
+      modal.classList.toggle('hidden');
+      modal.classList.toggle('flex');
+    }
+
+    function setPresetQuestion(idx) {
+      document.getElementById('discussion-question').textContent = presetQuestions[idx];
+    }
+
+    // Códigos QR
+    function generateQRCodes() {
+      try {
+        new QRCode(document.getElementById('qr-propintel'), {
+          text: 'https://propintel.uexternado.edu.co/',
+          width: 132,
+          height: 132,
+          colorDark: '#040506',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+        new QRCode(document.getElementById('qr-community'), {
+          text: 'https://www.instagram.com/nextleapspace/',
+          width: 132,
+          height: 132,
+          colorDark: '#040506',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+        new QRCode(document.getElementById('qr-nxlp'), {
+          text: 'https://nxlp.space/',
+          width: 132,
+          height: 132,
+          colorDark: '#040506',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      } catch (e) {
+        console.error('Error generando códigos QR:', e);
+      }
+    }
+
+    // Toast
+    let toastTimeout = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+      }, 2800);
+    }
+  </script>
+</body>
+</html>
